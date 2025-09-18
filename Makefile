@@ -21,6 +21,15 @@ down:
 
 # =========================================================================== #
 
+.PHONY: test
+test:
+	poetry install
+	poetry shell
+	poetry run pytest
+
+
+# =========================================================================== #
+
 
 .PHONY: update-requirements
 update-requirements:
