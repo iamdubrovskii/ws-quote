@@ -1,0 +1,36 @@
+[tool.poetry]
+name = "ws-quote"
+version = "0.1.0"
+description = ""
+authors = ["Ilia Dubrovskii <iliadubrovskii01@gmail.com>"]
+readme = "README.md"
+package-mode = false
+
+[tool.poetry.dependencies]
+python = "^3.12"
+db = { path = "db", develop = true }
+app = { path = "app", develop = true }
+
+
+[tool.poetry.group.test.dependencies]
+pytest = "^8.4.2"
+pytest-asyncio = "^1.2.0"
+httpx = "^0.28.1"
+
+[tool.isort]
+line_length = 79
+profile = "black"
+
+
+[tool.black]
+line-length = 79
+include = '\.pyi?$'
+
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

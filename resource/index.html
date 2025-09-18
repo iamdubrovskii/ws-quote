@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>WebSocket Client</title>
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f8fa;
+            color: #333;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin: 20px 0 10px 0;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            height: 100%;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .controls input, .controls button, .controls select {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        .controls button {
+            background: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .controls button:hover {
+            background: #2980b9;
+        }
+
+        #messages {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .message {
+            margin-bottom: 12px;
+            padding: 10px;
+            border-radius: 6px;
+            background: #ecf0f1;
+        }
+
+        .message .title {
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #2c3e50;
+        }
+
+        .point {
+            padding: 6px;
+            margin: 3px 0;
+            background: #dff9fb;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .assets-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .asset-item {
+            padding: 6px 10px;
+            background: #f6e58d;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>WebSocket Client</h1>
+
+    <div class="controls">
+        <button onclick="sendAssets()">Get Assets</button>
+        <select id="assetSelect" disabled>
+            <option value="">Select an asset...</option>
+        </select>
+        <button onclick="sendSubscribe()">Subscribe</button>
+    </div>
+
+    <div id="messages"></div>
+</div>
+
+<script>
+    const ws = new WebSocket("ws://localhost:8080/ws_quote");
+    const messagesDiv = document.getElementById("messages");
+    const assetSelect = document.getElementById("assetSelect");
+
+    ws.onopen = () => addMessage("System", "✅ Connected to WebSocket server");
+    ws.onclose = () => addMessage("System", "❌ Disconnected from WebSocket server");
+    ws.onmessage = (event) => renderResponse(JSON.parse(event.data));
+
+    function sendAssets() {
+        ws.send(JSON.stringify({action: "assets", message: {}}));
+        addMessage("Client", "📤 Requested asset list");
+    }
+
+    function sendSubscribe() {
+        const id = assetSelect.value;
+        if (!id) return alert("Please select an asset first");
+        ws.send(JSON.stringify({
+            action: "subscribe",
+            message: {assetId: Number(id)}
+        }));
+        addMessage("Client", `📤 Subscribed to assetId=${id}`);
+    }
+
+    function addMessage(sender, text) {
+        const div = document.createElement("div");
+        div.className = "message";
+        div.innerHTML = `<div class="title">${sender}</div><div>${text}</div>`;
+        messagesDiv.appendChild(div);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function renderResponse(data) {
+        if (data.action === "assets") {
+            const assets = data.message.assets;
+            const div = document.createElement("div");
+            div.className = "message";
+            div.innerHTML = `<div class="title">📥 Assets</div>`;
+            const list = document.createElement("div");
+            list.className = "assets-list";
+            assets.forEach(a => {
+                const item = document.createElement("div");
+                item.className = "asset-item";
+                item.textContent = `${a.id}: ${a.name}`;
+                list.appendChild(item);
+            });
+            div.appendChild(list);
+            messagesDiv.appendChild(div);
+
+            // fill dropdown
+            assetSelect.innerHTML = `<option value="">Select an asset...</option>`;
+            assets.forEach(a => {
+                const opt = document.createElement("option");
+                opt.value = a.id;
+                opt.textContent = `${a.name} (${a.id})`;
+                assetSelect.appendChild(opt);
+            });
+            assetSelect.disabled = false;
+
+        } else if (data.action === "asset_history") {
+            const points = data.message.points;
+            const div = document.createElement("div");
+            div.className = "message";
+            div.innerHTML = `<div class="title">📥 Asset History (${points[0].assetName})</div>`;
+            points.forEach(p => {
+                const point = document.createElement("div");
+                point.className = "point";
+                point.textContent = `⏱ ${p.time} | ${p.value}`;
+                div.appendChild(point);
+            });
+            messagesDiv.appendChild(div);
+
+        } else if (data.action === "point") {
+            const p = data.message;
+            const div = document.createElement("div");
+            div.className = "message";
+            div.innerHTML = `<div class="title">📥 New Point (${p.assetName})</div>
+          <div class="point">⏱ ${p.time} | ${p.value}</div>`;
+            messagesDiv.appendChild(div);
+
+        } else {
+            addMessage("Server", JSON.stringify(data));
+        }
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+</script>
+</body>
+</html>

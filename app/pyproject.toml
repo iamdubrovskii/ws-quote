@@ -1,0 +1,23 @@
+[tool.poetry]
+name = "app"
+version = "0.1.0"
+description = ""
+authors = ["Ilia Dubrovskii <iliadubrovskii01@gmail.com>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.12"
+
+db = { path = "../db", develop = true }
+
+fastapi = "^0.116.1"
+pydantic = "^2.11.9"
+pydantic-settings = "^2.10.1"
+fastapi-cli = "^0.0.11"
+greenlet = "^3.2.4"
+websockets = "^15.0.1"
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

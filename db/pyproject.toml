@@ -1,0 +1,21 @@
+[tool.poetry]
+name = "db"
+version = "0.1.0"
+description = ""
+authors = ["Ilia Dubrovskii <iliadubrovskii01@gmail.com>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.12"
+sqlalchemy = "^2.0.43"
+asyncpg = "^0.30.0"
+pydantic = "^2.11.9"
+pydantic-settings = "^2.10.1"
+alembic = "^1.16.5"
+redis = "^6.4.0"
+aiocache = "^0.12.3"
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

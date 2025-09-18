@@ -1,0 +1,83 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: always
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    environment:
+      - POSTGRES_DB  # from .env
+      - POSTGRES_USER  # from .env
+      - POSTGRES_PASSWORD  # from .env
+    command: ["postgres", "-c", "log_statement=all"]
+    volumes:
+      - postgres_volume:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 10s
+      retries: 3
+
+  redis:
+    image: redis:8-alpine
+    restart: always
+    ports:
+      - "${REDIS_PORT}:6379"
+    volumes:
+      - redis_volume:/data
+    healthcheck:
+      test: redis-cli ping
+      interval: 10s
+      timeout: 10s
+      retries: 5
+
+  pg_migrations:
+    build:
+      context: .
+      dockerfile: db/Dockerfile
+      args:
+        - PYTHON_VERSION  # from .env
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  app:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+      args:
+        - PYTHON_VERSION  # from .env
+    restart: always
+    ports:
+      - "8080:8080"
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      pg_migrations:
+        condition: service_completed_successfully
+
+  task:
+    build:
+      context: .
+      dockerfile: task/Dockerfile
+      args:
+        - PYTHON_VERSION  # from .env
+    restart: always
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      pg_migrations:
+        condition: service_completed_successfully
+
+
+volumes:
+  postgres_volume:
+    driver: local
+  redis_volume:
+    driver: local

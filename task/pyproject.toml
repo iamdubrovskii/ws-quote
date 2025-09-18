@@ -1,0 +1,20 @@
+[tool.poetry]
+name = "task"
+version = "0.1.0"
+description = ""
+authors = ["Ilia Dubrovskii <iliadubrovskii01@gmail.com>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.12"
+
+db = { path = "../db", develop = true }
+
+pydantic = "^2.11.9"
+pydantic-settings = "^2.10.1"
+aiohttp = "^3.12.15"
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
